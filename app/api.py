@@ -25,6 +25,8 @@ async def health() -> dict:
         "aiEnabled": bool(settings.api_key),
         "textModel": settings.text_model,
         "imageModel": settings.image_model,
+        # 背景缓存位置：disk 或 memory。部署后可以用它确认只读目录下的退化是否正常
+        "backgroundCache": backgrounds.cache_mode(),
     }
 
 
@@ -37,7 +39,7 @@ async def generate_copy(info: CourseInfo) -> CopyDraft:
 
 @router.get("/background/styles", response_model=BackgroundStyles)
 async def background_styles() -> BackgroundStyles:
-    return await backgrounds.list_styles()
+    return backgrounds.list_styles()
 
 
 @router.post("/background/generate", response_model=BackgroundResult)

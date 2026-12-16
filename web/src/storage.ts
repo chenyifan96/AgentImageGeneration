@@ -6,6 +6,7 @@ import { createStore, del, get, keys, set, type UseStore } from 'idb-keyval'
 import type { PhotoRecord } from './types'
 
 const PHOTO_PREFIX = 'photo:'
+const AI_BACKGROUND_PREFIX = 'ai-background:'
 const MAX_RECENT_PHOTOS = 8
 
 let store: UseStore | null = null
@@ -56,6 +57,28 @@ async function listPhotoEntries(): Promise<{ key: string; record: PhotoRecord }[
   return entries
     .filter((entry): entry is { key: string; record: PhotoRecord } => !!entry.record)
     .sort((a, b) => b.record.savedAt - a.record.savedAt)
+}
+
+/**
+ * 这台电脑上生成过的 AI 背景：风格 id → 图片的 data URL。
+ * 服务端不保证记得以前生成过什么（Serverless 实例随时会换），所以由浏览器自己记。
+ */
+export async function loadAiBackgrounds(): Promise<Record<string, string>> {
+  try {
+    const result: Record<string, string> = {}
+    for (const key of await keys(db())) {
+      if (typeof key !== 'string' || !key.startsWith(AI_BACKGROUND_PREFIX)) continue
+      const image = await get<string>(key, db())
+      if (typeof image === 'string') result[key.slice(AI_BACKGROUND_PREFIX.length)] = image
+    }
+    return result
+  } catch {
+    return {}
+  }
+}
+
+export function saveAiBackground(styleId: string, image: string): Promise<void> {
+  return saveStored(`${AI_BACKGROUND_PREFIX}${styleId}`, image)
 }
 
 /** 最近用过的讲师照片，按使用时间倒序 */

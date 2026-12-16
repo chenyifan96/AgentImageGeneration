@@ -29,8 +29,8 @@ class BackgroundRequest(BaseModel):
 
 
 class BackgroundResult(BaseModel):
-    url: str
-    index: int
+    # JPEG 图片的 data URL。图片直接放在响应里，不依赖某一台服务器上的文件
+    image: str
     generated: bool
 
 
@@ -38,8 +38,6 @@ class BackgroundStyle(BaseModel):
     id: str
     name: str
     accent: str
-    count: int
-    latestUrl: str | None = None
 
 
 class BackgroundStyles(BaseModel):

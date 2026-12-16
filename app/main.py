@@ -10,11 +10,29 @@ from fastapi.staticfiles import StaticFiles
 from . import api
 from .config import settings
 from .errors import register_exception_handlers
+from .services import backgrounds
+
+PREFIX = "[启动]"
+
+
+def report_settings() -> None:
+    """把关键配置打到启动日志里，部署后看一眼日志就能确认环境对不对。"""
+    lines = [
+        f"监听 {settings.bind_host}:{settings.bind_port}",
+        "API Key：已配置"
+        if settings.api_key
+        else "API Key：未配置，AI 文案、AI 背景和照片去背景都不可用",
+        "背景缓存：内存 + 磁盘"
+        if backgrounds.store().writable
+        else "背景缓存：仅内存（目录不可写）",
+        "前端：已构建" if (settings.web_dist / "index.html").is_file() else "前端：未构建，只提供 /api 接口",
+    ]
+    print("\n".join(f"{PREFIX} {line}" for line in lines), flush=True)
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    settings.backgrounds_dir.mkdir(parents=True, exist_ok=True)
+    report_settings()
     yield
 
 
@@ -31,14 +49,8 @@ def create_app() -> FastAPI:
     )
     app.include_router(api.router)
 
-    settings.backgrounds_dir.mkdir(parents=True, exist_ok=True)
-    app.mount(
-        "/api/backgrounds",
-        StaticFiles(directory=settings.backgrounds_dir),
-        name="backgrounds",
-    )
-
-    if settings.web_dist.is_dir():
+    # 前端构建产物由 build.sh 生成；运行过程中不再往磁盘写任何东西
+    if (settings.web_dist / "index.html").is_file():
         app.mount("/", StaticFiles(directory=settings.web_dist, html=True), name="web")
     else:
 
@@ -48,7 +60,7 @@ def create_app() -> FastAPI:
                 {
                     "message": "前端还没有构建。",
                     "dev": "cd web && npm install && npm run dev（开发模式，访问 http://localhost:5173）",
-                    "build": "cd web && npm install && npm run build（之后直接访问本地址）",
+                    "build": "bash build.sh（构建前端，之后直接访问本地址）",
                 }
             )
 

@@ -1,7 +1,14 @@
-"""AI 背景：用图像模型按预设风格生成海报底图，按风格缓存复用，避免重复等待和计费。"""
+"""AI 背景：用图像模型按预设风格生成海报底图。
+
+生成的图片直接随接口返回，由前端记在浏览器里复用。服务端不保存任何必需的状态：
+内存里留一张、磁盘可写时再落盘一份，都只是为了少生成几次，
+所以部署在代码目录只读、实例随时会被回收的 Serverless 平台上也能正常工作。
+"""
 
 import asyncio
+import base64
 import io
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -14,6 +21,7 @@ from . import qwen
 
 POSTER_SIZE = "1080*1920"
 POSTER_PX = (1080, 1920)
+JPEG_QUALITY = 92
 NEGATIVE_PROMPT = "文字, 字母, 数字, 人脸, 人像, 人物, 二维码, logo, 水印, 杂乱纹理, 高对比花纹"
 
 _LEAD = "竖版直播海报背景底图，9:16 竖构图。"
@@ -60,35 +68,100 @@ STYLES_BY_ID = {style.id: style for style in STYLES}
 _locks: dict[str, asyncio.Lock] = {style.id: asyncio.Lock() for style in STYLES}
 
 
-def _style_dir(style_id: str) -> Path:
-    return settings.backgrounds_dir / style_id
+def _file_number(path: Path) -> int:
+    try:
+        return int(path.stem)
+    except ValueError:
+        return 0
 
 
-def _cached(style_id: str) -> list[Path]:
-    directory = _style_dir(style_id)
-    if not directory.is_dir():
-        return []
-    return sorted(p for p in directory.glob("*.jpg"))
+class BackgroundStore:
+    """每种风格最近生成的一张背景。
+
+    始终有一份在内存里；目录可写时再往磁盘写一份，服务重启后还能接着用。
+    目录只读或不存在都没关系，探测失败就只在内存里缓存。
+    """
+
+    def __init__(self, directory: Path | None) -> None:
+        self._directory = directory
+        self._latest: dict[str, bytes] = {}
+        self._next_index: dict[str, int] = {}
+        self._writable = False
+        if directory is not None:
+            self._load_disk()
+
+    @property
+    def writable(self) -> bool:
+        return self._writable
+
+    def _load_disk(self) -> None:
+        directory = self._directory
+        assert directory is not None
+        for style in STYLES:
+            try:
+                files = sorted((directory / style.id).glob("*.jpg"))
+                data = files[-1].read_bytes() if files else b""
+            except OSError:
+                continue
+            if data:
+                self._latest[style.id] = data
+                self._next_index[style.id] = _file_number(files[-1]) + 1
+
+        # 真正写一次再删掉才知道能不能写：只读文件系统上，只看权限位可能仍然显示可写
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=directory) as probe:
+                probe.write(b"ok")
+        except OSError:
+            return
+        self._writable = True
+
+    def latest(self, style_id: str) -> bytes | None:
+        return self._latest.get(style_id)
+
+    def add(self, style_id: str, data: bytes) -> None:
+        self._latest[style_id] = data
+        index = self._next_index.get(style_id, 1)
+        self._next_index[style_id] = index + 1
+        if not self._writable:
+            return
+        try:
+            style_dir = self._directory / style_id
+            style_dir.mkdir(parents=True, exist_ok=True)
+            (style_dir / f"{index:03d}.jpg").write_bytes(data)
+        except OSError:
+            # 写不进去就只留在内存里，不影响使用
+            self._writable = False
 
 
-def _url(style_id: str, path: Path) -> str:
-    return f"/api/backgrounds/{style_id}/{path.name}"
+_store: BackgroundStore | None = None
 
 
-async def list_styles() -> BackgroundStyles:
-    styles = []
-    for style in STYLES:
-        cached = _cached(style.id)
-        styles.append(
-            BackgroundStyle(
-                id=style.id,
-                name=style.name,
-                accent=style.accent,
-                count=len(cached),
-                latestUrl=_url(style.id, cached[-1]) if cached else None,
-            )
-        )
-    return BackgroundStyles(available=bool(settings.api_key), styles=styles)
+def store() -> BackgroundStore:
+    """整个进程共用的一份缓存，第一次用到时创建。"""
+    global _store
+    if _store is None:
+        _store = BackgroundStore(settings.backgrounds_dir)
+    return _store
+
+
+def cache_mode() -> str:
+    """"disk" 表示内存和磁盘都有缓存，"memory" 表示只在内存里（目录不可写时）。"""
+    return "disk" if store().writable else "memory"
+
+
+def _data_url(data: bytes) -> str:
+    return "data:image/jpeg;base64," + base64.b64encode(data).decode("ascii")
+
+
+def list_styles() -> BackgroundStyles:
+    return BackgroundStyles(
+        available=bool(settings.api_key),
+        styles=[
+            BackgroundStyle(id=style.id, name=style.name, accent=style.accent)
+            for style in STYLES
+        ],
+    )
 
 
 async def get_or_generate(style_id: str, refresh: bool) -> BackgroundResult:
@@ -96,12 +169,11 @@ async def get_or_generate(style_id: str, refresh: bool) -> BackgroundResult:
     if style is None:
         raise ServiceError("unknown_style", f"未知的背景风格：{style_id}", 400)
 
+    cache = store()
     async with _locks[style_id]:
-        cached = _cached(style_id)
-        if cached and not refresh:
-            return BackgroundResult(
-                url=_url(style_id, cached[-1]), index=len(cached), generated=False
-            )
+        cached = cache.latest(style_id)
+        if cached is not None and not refresh:
+            return BackgroundResult(image=_data_url(cached), generated=False)
 
         raw = await qwen.generate_image(
             [{"text": _LEAD + style.prompt + "。" + _TAIL}], POSTER_SIZE, NEGATIVE_PROMPT
@@ -113,10 +185,8 @@ async def get_or_generate(style_id: str, refresh: bool) -> BackgroundResult:
         if image.size != POSTER_PX:
             image = image.resize(POSTER_PX, Image.Resampling.LANCZOS)
 
-        directory = _style_dir(style_id)
-        directory.mkdir(parents=True, exist_ok=True)
-        path = directory / f"{len(cached) + 1:03d}.jpg"
-        image.save(path, "JPEG", quality=92)
-        return BackgroundResult(
-            url=_url(style_id, path), index=len(cached) + 1, generated=True
-        )
+        buffer = io.BytesIO()
+        image.save(buffer, "JPEG", quality=JPEG_QUALITY)
+        data = buffer.getvalue()
+        cache.add(style_id, data)
+        return BackgroundResult(image=_data_url(data), generated=True)

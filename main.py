@@ -9,5 +9,7 @@ import uvicorn
 from app.config import settings
 
 if __name__ == "__main__":
-    print(f"直播预告图生成器已启动：http://{settings.host}:{settings.port}")
-    uvicorn.run("app.main:app", host=settings.host, port=settings.port, log_level="info")
+    host, port = settings.bind_host, settings.bind_port
+    where = f"{host}:{port}" + ("（所有网卡）" if host == "0.0.0.0" else "")
+    print(f"直播预告图生成器已启动：{where}", flush=True)
+    uvicorn.run("app.main:app", host=host, port=port, log_level="info")

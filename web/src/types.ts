@@ -46,7 +46,8 @@ export interface PhotoSlot {
 
 export interface AiBackground {
   styleId: string
-  url: string
+  /** 背景图片的 data URL */
+  src: string
 }
 
 export interface PosterState {
@@ -70,14 +71,14 @@ export interface Health {
   aiEnabled: boolean
   textModel: string
   imageModel: string
+  /** 服务端的背景缓存位置：disk（内存 + 磁盘）或 memory（仅内存） */
+  backgroundCache: string
 }
 
 export interface BackgroundStyle {
   id: string
   name: string
   accent: string
-  count: number
-  latestUrl: string | null
 }
 
 export interface BackgroundStyles {
@@ -86,8 +87,9 @@ export interface BackgroundStyles {
 }
 
 export interface BackgroundResult {
-  url: string
-  index: number
+  /** JPEG 图片的 data URL */
+  image: string
+  /** true 表示这次是新生成的，false 表示服务端直接返回了已有的 */
   generated: boolean
 }
 

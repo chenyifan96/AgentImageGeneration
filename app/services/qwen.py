@@ -8,8 +8,8 @@ import httpx
 from ..config import settings
 from ..errors import ServiceError
 
-# 图像生成单张要十秒左右，超时给足余量
-_TIMEOUT = httpx.Timeout(300.0, connect=15.0)
+# 图像生成单张十几秒。超时时间跟着配置走（默认 50 秒，略短于部署平台的 60 秒请求超时）
+_TIMEOUT = httpx.Timeout(settings.upstream_timeout, connect=15.0)
 
 _KNOWN_MESSAGES = {
     "AllocationQuota.FreeTierOnly": (

@@ -9,6 +9,8 @@ interface Props {
   aiEnabled: boolean
   /** 正在生成的 AI 背景风格 */
   generating: string | null
+  /** 这台电脑上生成过的背景：风格 id → 图片 */
+  cached: Record<string, string>
   onPickPreset: (id: string) => void
   onPickAi: (style: BackgroundStyle) => void
   onShuffle: (styleId: string) => void
@@ -19,6 +21,7 @@ export function BackgroundPanel({
   styles,
   aiEnabled,
   generating,
+  cached,
   onPickPreset,
   onPickAi,
   onShuffle,
@@ -46,7 +49,7 @@ export function BackgroundPanel({
         </div>
       </Section>
 
-      <Section title="AI 背景" hint="按风格生成，生成过的会保留复用">
+      <Section title="AI 背景" hint="每种风格生成一次，约 10 秒">
         {!aiEnabled && (
           <Alert
             className="uploader-status"
@@ -67,8 +70,8 @@ export function BackgroundPanel({
                   disabled={!aiEnabled || (generating !== null && !busy)}
                   onClick={() => onPickAi(style)}
                 >
-                  {style.latestUrl ? (
-                    <img className="swatch-color" src={style.latestUrl} alt="" />
+                  {cached[style.id] ? (
+                    <img className="swatch-color" src={cached[style.id]} alt="" />
                   ) : (
                     <span
                       className="swatch-color"
@@ -99,9 +102,9 @@ export function BackgroundPanel({
             )
           })}
         </div>
-        {aiEnabled && styles && styles.every((style) => style.count === 0) && (
-          <div className="inline-note muted">点一个风格即可生成；同一风格只生成一次，之后直接复用。</div>
-        )}
+        <div className="inline-note muted">
+          生成过的背景会记在这台电脑的浏览器里，下次直接复用；“换一张”会重新生成一张。
+        </div>
       </Section>
     </div>
   )

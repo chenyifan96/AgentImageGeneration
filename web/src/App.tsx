@@ -11,8 +11,10 @@ import { blobToStoredImage, dataUrlToBlob, hashOf, prepareImage } from './image'
 import { emptyState, sampleContent } from './sample'
 import {
   listRecentPhotos,
+  loadAiBackgrounds,
   loadStored,
   removeStored,
+  saveAiBackground,
   saveRecentPhoto,
   saveStored,
   STORAGE_KEYS,
@@ -41,6 +43,8 @@ export default function App() {
   const [generatingCopy, setGeneratingCopy] = useState(false)
   const [draft, setDraft] = useState<PosterCopy | null>(null)
   const [generatingBackground, setGeneratingBackground] = useState<string | null>(null)
+  /** 这台电脑上生成过的 AI 背景：风格 id → 图片 */
+  const [aiBackgrounds, setAiBackgrounds] = useState<Record<string, string>>({})
 
   const aiEnabled = health?.aiEnabled === true
   const patch = useCallback(
@@ -65,10 +69,11 @@ export default function App() {
         if (!cancelled) setBackendError(describe(error))
       })
     void (async () => {
-      const [logo, qr, logoChip] = await Promise.all([
+      const [logo, qr, logoChip, backgrounds] = await Promise.all([
         loadStored<StoredImage>(STORAGE_KEYS.logo),
         loadStored<StoredImage>(STORAGE_KEYS.qr),
         loadStored<boolean>(STORAGE_KEYS.logoChip),
+        loadAiBackgrounds(),
       ])
       const recent = await listRecentPhotos()
       if (cancelled) return
@@ -79,17 +84,11 @@ export default function App() {
         logoChip: Boolean(logoChip),
       }))
       setRecentPhotos(recent)
+      setAiBackgrounds(backgrounds)
     })()
     return () => {
       cancelled = true
     }
-  }, [])
-
-  const refreshStyles = useCallback(() => {
-    api
-      .backgroundStyles()
-      .then((res) => setStyles(res.styles))
-      .catch(() => undefined)
   }, [])
 
   // ---------- 文案 ----------
@@ -236,17 +235,23 @@ export default function App() {
     patch({ themeId: id, aiBackground: null })
   }
 
+  /**
+   * 选一种 AI 背景。这台电脑上生成过的直接复用，不用等也不用再花钱；
+   * 只有第一次用某个风格、或者点了“换一张”时才请后端生成。
+   */
   async function pickAiBackground(style: BackgroundStyle, refresh: boolean) {
-    if (generatingBackground) return
-    if (!refresh && style.latestUrl) {
-      patch({ aiBackground: { styleId: style.id, url: style.latestUrl } })
+    const cached = aiBackgrounds[style.id]
+    if (!refresh && cached) {
+      patch({ aiBackground: { styleId: style.id, src: cached } })
       return
     }
+    if (generatingBackground) return
     setGeneratingBackground(style.id)
     try {
       const result = await api.generateBackground(style.id, refresh)
-      patch({ aiBackground: { styleId: style.id, url: result.url } })
-      refreshStyles()
+      setAiBackgrounds((prev) => ({ ...prev, [style.id]: result.image }))
+      void saveAiBackground(style.id, result.image)
+      patch({ aiBackground: { styleId: style.id, src: result.image } })
     } catch (error) {
       message.error(describe(error))
     } finally {
@@ -362,6 +367,7 @@ export default function App() {
                     styles={styles}
                     aiEnabled={aiEnabled}
                     generating={generatingBackground}
+                    cached={aiBackgrounds}
                     onPickPreset={handlePickPreset}
                     onPickAi={(style) => void pickAiBackground(style, false)}
                     onShuffle={(styleId) => {

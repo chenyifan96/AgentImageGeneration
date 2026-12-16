@@ -203,7 +203,7 @@ export class PosterRenderer {
 
   private syncBackground(): void {
     const ai = this.state.aiBackground
-    const key = ai ? `ai:${ai.url}` : `preset:${this.theme.id}`
+    const key = ai ? `ai:${ai.src}` : `preset:${this.theme.id}`
     if (key === this.backgroundKey) return
     this.backgroundKey = key
 
@@ -211,7 +211,7 @@ export class PosterRenderer {
     this.track(
       (async () => {
         try {
-          const src = ai ? await composeAiBackground(ai.url) : renderPresetBackground(this.theme)
+          const src = ai ? await composeAiBackground(ai.src) : renderPresetBackground(this.theme)
           const image = await FabricImage.fromURL(src)
           if (this.disposed || this.tokens.background !== token) return
           image.set({
