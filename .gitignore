@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# 密钥：只提交 .env.example
+.env
+
+# 运行时数据（AI 背景缓存）
+data/
+
+# 前端
+web/node_modules/
+web/dist/
+
+# IDE / 系统
+.idea/
+.DS_Store

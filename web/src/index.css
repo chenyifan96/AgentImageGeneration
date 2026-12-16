@@ -1,0 +1,497 @@
+:root {
+  --page: #eef1f6;
+  --panel: #ffffff;
+  --border: #e5e7eb;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --primary: #2563eb;
+
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', sans-serif;
+  color: var(--text);
+  background: var(--page);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 整体布局 ---------- */
+
+/* antd 的 <App> 组件会在外面包一层 div.ant-app，需要它撑满才能让下面的百分比高度生效 */
+.ant-app {
+  height: 100%;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.app-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.app-title img {
+  width: 26px;
+  height: 26px;
+}
+
+.app-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-meta .ant-tag {
+  margin: 0;
+}
+
+.app-banner {
+  flex: none;
+  margin: 12px 16px 0;
+}
+
+.app-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 440px minmax(0, 1fr);
+  /* 行高固定为可用高度：左侧表单再长也只在面板内部滚动，不会把右侧画布撑大 */
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.app-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+}
+
+.app-side .ant-tabs {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.app-side .ant-tabs-nav {
+  flex: none;
+  margin: 0;
+}
+
+/* 面板内容在这里滚动。antd 6 叫 body-holder，5.x 叫 content-holder，两个都写上 */
+.app-side .ant-tabs-body-holder,
+.app-side .ant-tabs-content-holder {
+  flex: 1;
+  min-height: 0;
+  padding: 16px 20px 40px;
+  overflow: auto;
+}
+
+/* ---------- 左侧面板 ---------- */
+
+.panel-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.section + .section {
+  margin-top: 28px;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.section-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.section-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.field {
+  margin-bottom: 12px;
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field .ant-picker {
+  width: 100%;
+}
+
+.highlight-list {
+  display: grid;
+  gap: 8px;
+}
+
+.highlight-index {
+  margin-right: 6px;
+  color: var(--muted);
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.muted {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.inline-note {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.inline-note .ant-btn {
+  padding: 0 4px;
+}
+
+.reset-link {
+  padding: 0;
+  margin-top: 4px;
+}
+
+.uploader-status {
+  margin-top: 12px;
+}
+
+/* 图片上传 */
+
+.uploader {
+  margin-bottom: 8px;
+}
+
+.uploader-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.uploader-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.uploader-zone {
+  display: block;
+  width: 100%;
+}
+
+.uploader-zone .ant-upload-drag {
+  position: relative;
+  border-radius: 10px;
+  background: #fafbfc;
+}
+
+.uploader-zone .ant-upload-btn {
+  display: block;
+  width: 100%;
+  padding: 0 !important;
+}
+
+.uploader-zone .ant-upload-drag-container {
+  padding: 0;
+}
+
+.uploader-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 20px 12px;
+  color: var(--muted);
+}
+
+.uploader-empty .anticon {
+  margin-bottom: 6px;
+  font-size: 26px;
+  color: #9ca3af;
+}
+
+.uploader-hint {
+  font-size: 12px;
+}
+
+.uploader-preview {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  line-height: 0;
+}
+
+/* 透明图片（去背景后的照片）用棋盘格衬底 */
+.uploader-zone.is-checker .ant-upload-drag-container {
+  background: repeating-conic-gradient(#e5e7eb 0 25%, #ffffff 0 50%) 0 0 / 20px 20px;
+}
+
+.uploader-zone.is-dark-checker .ant-upload-drag-container {
+  background: repeating-conic-gradient(#475569 0 25%, #64748b 0 50%) 0 0 / 20px 20px;
+}
+
+.uploader-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #ffffff;
+  background: rgba(17, 24, 39, 0.55);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.uploader-zone .ant-upload-drag:hover .uploader-overlay {
+  opacity: 1;
+}
+
+.uploader-error {
+  margin-top: 10px;
+}
+
+/* 最近用过的照片 */
+
+.recent-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recent-item {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.recent-item:hover {
+  border-color: var(--primary);
+}
+
+.recent-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 背景色块 */
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.swatch {
+  text-align: center;
+}
+
+/* “生成中”的遮罩只盖住色块，需要它是定位父级 */
+.swatch-frame {
+  position: relative;
+}
+
+.swatch-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.swatch-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.swatch-color {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 14;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  object-fit: cover;
+}
+
+.swatch.is-active .swatch-color {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+}
+
+.swatch-name {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.swatch-busy {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 9 / 14;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #ffffff;
+  background: rgba(17, 24, 39, 0.6);
+  border-radius: 8px;
+}
+
+.swatch-action {
+  width: 100%;
+  margin-top: 6px;
+}
+
+/* AI 文案弹窗 */
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.modal-alert {
+  margin-bottom: 16px;
+}
+
+/* ---------- 右侧画布 ---------- */
+
+.stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding-bottom: 48px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.07), transparent 55%),
+    var(--page);
+}
+
+.stage-poster {
+  position: relative;
+  flex: none;
+  line-height: 0;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+}
+
+.stage-poster canvas {
+  display: block;
+}
+
+.stage-toolbar {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  transform: translateX(-50%);
+}
+
+.stage-zoom {
+  width: 64px;
+}
+
+.stage-tip {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  pointer-events: none;
+}
