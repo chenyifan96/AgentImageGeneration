@@ -50,8 +50,27 @@ export DASHSCOPE_TOKEN_PLAN_API_KEY=sk-xxx      # 或者：cp .env.example .env 
 | `DATABASE_URL` | 无 | PostgreSQL 连接串。**配置后启用账号体系**（注册/登录，AI 接口要求登录态）；留空则认证整体关闭 |
 | `AUTH_SECRET` | 从 API Key 派生 | 登录令牌的签名密钥。生产环境建议配置为随机长字符串 |
 | `AUTH_TOKEN_DAYS` | `7` | 登录态有效期（天） |
+| `DB_POOL_RECYCLE` | `240` | 连接池回收空闲连接的秒数。托管数据库常会掐掉空闲超过几分钟的连接（比如 5 分钟），这个值要小于服务端的空闲超时，撞上死连接时应用还会自动重置连接池重试一次 |
 
 如果平台通过环境变量 `_FAAS_RUNTIME_PORT` 下发了端口（字节 FaaS 就是这样），上面两项会被接管：自动监听 `0.0.0.0` 和平台指定的端口，不需要再配置。
+
+**账号体系的数据库准备**：很多托管数据库禁止运行时建表，请先用有 DDL 权限的管理员账号，在应用要连的那个数据库里执行下面的 SQL，再用受限账号（只需表上的增查权限）作为 `DATABASE_URL` 的连接账号：
+
+```sql
+CREATE TABLE IF NOT EXISTS users (
+    id SERIAL PRIMARY KEY,
+    username TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- 给连接账号授权（密码登录 + 写入注册用户）
+GRANT USAGE ON SCHEMA public TO app_runner;
+GRANT SELECT, INSERT ON TABLE users TO app_runner;
+GRANT USAGE, SELECT ON SEQUENCE users_id_seq TO app_runner;
+```
+
+没提前建表也不会崩：应用启动时发现缺表会尝试创建，当前账号无权建时接口会返回明确的 `table_missing` 提示；管理员建好表后无需重启即可重试。
 
 关于图像模型：原计划用的是标准版 `qwen-image-3.0`，但当前这个服务地址上没有它（调用会报模型不存在），可用的是同系列的 `qwen-image-3.0-pro`，所以默认值设成了 pro。如果以后地址上有了标准版，改 `QWEN_IMAGE_MODEL` 即可。
 

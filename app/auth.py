@@ -11,12 +11,23 @@ import hmac
 import re
 import secrets
 import time
+from collections.abc import Awaitable, Callable
+from typing import TypeVar
 
 import asyncpg
 from fastapi import Request
 
 from .config import settings
 from .errors import ServiceError
+
+T = TypeVar("T")
+
+# 远端数据库会掐掉空闲超过 5 分钟的连接，撞上这些错误说明拿到的是死连接
+_CONNECTION_ERRORS = (
+    asyncpg.exceptions.PostgresConnectionError,
+    asyncpg.exceptions.InterfaceError,
+    ConnectionError,
+)
 
 _ITERATIONS = 120_000
 _USERNAME_RE = re.compile(r"^[\w一-鿿.-]{2,20}$")
@@ -90,25 +101,78 @@ def verify_token(token: str) -> str | None:
 
 
 async def pool() -> asyncpg.Pool:
-    """懒初始化连接池；首次连接时顺手建表。
+    """懒初始化连接池；首次连接时确认 users 表存在。
 
+    远端数据库常常禁止运行时建表，所以表由管理员提前建好（SQL 见 README）；
+    应用启动只做检查，缺表且当前账号无权建时给出明确的指引报错。
     池子调得很小（min 0 / max 3）：FaaS 冷启动和并发都有限，够用就好。
+    空闲连接在 DB_POOL_RECYCLE（默认 240 秒）后被池子主动回收，
+    抢在远端服务端 5 分钟掐线之前，正常情况下业务永远拿不到死连接。
     """
     global _pool
     if _pool is None:
-        _pool = await asyncpg.create_pool(settings.database_url, min_size=0, max_size=3)
+        _pool = await asyncpg.create_pool(
+            settings.database_url,
+            min_size=0,
+            max_size=3,
+            max_inactive_connection_lifetime=settings.db_pool_recycle,
+        )
         async with _pool.acquire() as conn:
-            await conn.execute(
-                """
-                CREATE TABLE IF NOT EXISTS users (
-                    id SERIAL PRIMARY KEY,
-                    username TEXT UNIQUE NOT NULL,
-                    password_hash TEXT NOT NULL,
-                    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-                )
-                """
-            )
+            await _ensure_users_table(conn)
     return _pool
+
+
+async def reset_pool() -> None:
+    """丢弃整个连接池（里面的连接多半已被远端掐死），下次用时重建。"""
+    global _pool
+    if _pool is not None:
+        try:
+            await _pool.close()
+        except Exception:
+            pass  # 池子里的连接可能已经死了，关不掉就算了
+        _pool = None
+
+
+async def run_query(query: Callable[[asyncpg.Connection], Awaitable[T]]) -> T:
+    """执行一次数据库操作。
+
+    如果恰好拿到一条被远端掐死的空闲连接（连接池回收任务还没来得及清理），
+    重置连接池后重试一次；第二次再失败就是真正的数据库故障，向上抛。
+    """
+    for attempt in (1, 2):
+        p = await pool()
+        try:
+            async with p.acquire() as conn:
+                return await query(conn)
+        except _CONNECTION_ERRORS:
+            if attempt == 2:
+                raise
+            await reset_pool()
+
+
+async def _ensure_users_table(conn: asyncpg.Connection) -> None:
+    exists = await conn.fetchval(
+        "SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'users'"
+    )
+    if exists:
+        return
+    try:
+        await conn.execute(
+            """
+            CREATE TABLE users (
+                id SERIAL PRIMARY KEY,
+                username TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+            """
+        )
+    except asyncpg.InsufficientPrivilegeError:
+        raise ServiceError(
+            "table_missing",
+            "数据库里没有 users 表，且当前账号无权建表。请用管理员提前建表（建表语句见 README），建好后无需重启即可重试",
+            500,
+        ) from None
 
 
 def validate_username(username: str) -> None:
@@ -126,22 +190,26 @@ def validate_password(password: str) -> None:
 async def register_user(username: str, password: str) -> None:
     validate_username(username)
     validate_password(password)
-    conn = await pool()
+    password_hash = hash_password(password)
+
+    async def insert(conn: asyncpg.Connection) -> None:
+        await conn.execute(
+            "INSERT INTO users (username, password_hash) VALUES ($1, $2)",
+            username,
+            password_hash,
+        )
+
     try:
-        async with conn.acquire() as connection:
-            await connection.execute(
-                "INSERT INTO users (username, password_hash) VALUES ($1, $2)",
-                username,
-                hash_password(password),
-            )
+        await run_query(insert)
     except asyncpg.UniqueViolationError:
         raise ServiceError("username_taken", "这个用户名已经被注册了，换一个试试", 409) from None
 
 
 async def verify_credentials(username: str, password: str) -> None:
-    conn = await pool()
-    async with conn.acquire() as connection:
-        row = await connection.fetchrow("SELECT password_hash FROM users WHERE username = $1", username)
+    async def fetch(conn: asyncpg.Connection) -> asyncpg.Record | None:
+        return await conn.fetchrow("SELECT password_hash FROM users WHERE username = $1", username)
+
+    row = await run_query(fetch)
     # 用户不存在和密码错误给同一个提示，不泄露账号是否存在
     if row is None or not verify_password(password, row["password_hash"]):
         raise ServiceError("bad_credentials", "用户名或密码不对", 401)

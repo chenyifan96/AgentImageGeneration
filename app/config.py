@@ -44,6 +44,8 @@ class Settings(BaseSettings):
     auth_secret: str = Field(default="", validation_alias="AUTH_SECRET")
     # 登录态有效期（天）
     auth_token_days: int = Field(default=7, validation_alias="AUTH_TOKEN_DAYS")
+    # 远端数据库会掐掉空闲超过 5 分钟的连接：连接池在这之前主动回收空闲连接（秒）
+    db_pool_recycle: int = Field(default=240, validation_alias="DB_POOL_RECYCLE")
     web_dist: Path = Field(
         default=BASE_DIR / "web" / "dist", validation_alias="APP_WEB_DIST"
     )
