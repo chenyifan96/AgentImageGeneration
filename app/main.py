@@ -25,6 +25,9 @@ def report_settings() -> None:
         "背景缓存：内存 + 磁盘"
         if backgrounds.store().writable
         else "背景缓存：仅内存（目录不可写）",
+        "账号体系：已启用（PostgreSQL）"
+        if settings.auth_enabled
+        else "账号体系：未配置 DATABASE_URL，已关闭（AI 接口无需登录）",
         "前端：已构建" if (settings.web_dist / "index.html").is_file() else "前端：未构建，只提供 /api 接口",
     ]
     print("\n".join(f"{PREFIX} {line}" for line in lines), flush=True)

@@ -37,6 +37,13 @@ class Settings(BaseSettings):
     # 模型太慢时由这里先超时，使用者能看到明确的提示，而不是被平台直接断开连接。
     upstream_timeout: float = Field(default=50.0, validation_alias="QWEN_TIMEOUT")
     data_dir: Path = Field(default=BASE_DIR / "data", validation_alias="APP_DATA_DIR")
+    # 账号体系：PostgreSQL 连接串。配置后启用注册/登录，AI 接口要求登录态；
+    # 留空则整个认证关闭，行为和没有账号体系时一致
+    database_url: str = Field(default="", validation_alias="DATABASE_URL")
+    # 登录令牌的签名密钥。不配置时从 API Key 派生稳定密钥（本地够用），生产建议显式配置
+    auth_secret: str = Field(default="", validation_alias="AUTH_SECRET")
+    # 登录态有效期（天）
+    auth_token_days: int = Field(default=7, validation_alias="AUTH_TOKEN_DAYS")
     web_dist: Path = Field(
         default=BASE_DIR / "web" / "dist", validation_alias="APP_WEB_DIST"
     )
@@ -59,6 +66,10 @@ class Settings(BaseSettings):
     @property
     def backgrounds_dir(self) -> Path:
         return self.data_dir / "backgrounds"
+
+    @property
+    def auth_enabled(self) -> bool:
+        return bool(self.database_url)
 
     @property
     def faas_port(self) -> int | None:

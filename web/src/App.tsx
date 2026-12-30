@@ -1,10 +1,11 @@
-import { Alert, App as AntdApp, Tabs } from 'antd'
+import { Alert, App as AntdApp, Button, Tabs } from 'antd'
 import dayjs from 'dayjs'
 import { useCallback, useEffect, useState } from 'react'
-import { api } from './api'
+import { api, clearToken, getToken, setUnauthorizedHandler } from './api'
 import { AiCopyModal } from './components/AiCopyModal'
 import { BackgroundPanel } from './components/BackgroundPanel'
 import { CopyPanel } from './components/CopyPanel'
+import { LoginView } from './components/LoginView'
 import { MaterialsPanel } from './components/MaterialsPanel'
 import { PosterCanvas } from './components/PosterCanvas'
 import { blobToStoredImage, dataUrlToBlob, hashOf, prepareImage } from './image'
@@ -38,6 +39,10 @@ export default function App() {
   const [state, setState] = useState<PosterState>(emptyState)
   const [health, setHealth] = useState<Health | null>(null)
   const [backendError, setBackendError] = useState<string | null>(null)
+  // 账号体系：user 为 null 表示未登录；只在后端启用认证时展示登录页
+  const [user, setUser] = useState<string | null>(null)
+  const [loginNeeded, setLoginNeeded] = useState(false)
+  const [authChecking, setAuthChecking] = useState(false)
   const [styles, setStyles] = useState<BackgroundStyle[] | null>(null)
   const [recentPhotos, setRecentPhotos] = useState<PhotoRecord[]>([])
   const [generatingCopy, setGeneratingCopy] = useState(false)
@@ -60,6 +65,23 @@ export default function App() {
       .then((result) => {
         if (cancelled) return
         setHealth(result)
+        // 后端启用了账号体系：有令牌就换用户名，没有就去登录页
+        if (result.authEnabled) {
+          if (getToken()) {
+            setAuthChecking(true)
+            api
+              .me()
+              .then((me) => {
+                if (!cancelled) setUser(me.username)
+              })
+              .catch(() => undefined)
+              .finally(() => {
+                if (!cancelled) setAuthChecking(false)
+              })
+          } else {
+            setLoginNeeded(true)
+          }
+        }
         return api
           .backgroundStyles()
           .then((res) => setStyles(res.styles))
@@ -90,6 +112,28 @@ export default function App() {
       cancelled = true
     }
   }, [])
+
+  // 令牌在别处失效（请求返回 401）：切回登录页
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      setUser(null)
+      setLoginNeeded(true)
+    })
+    return () => setUnauthorizedHandler(null)
+  }, [])
+
+  const authGate = health?.authEnabled === true
+
+  function handleAuthSuccess(username: string) {
+    setUser(username)
+    setLoginNeeded(false)
+  }
+
+  function logout() {
+    clearToken()
+    setUser(null)
+    setLoginNeeded(true)
+  }
 
   // ---------- 文案 ----------
 
@@ -286,6 +330,10 @@ export default function App() {
     <span className="status is-warn">未配置 API Key</span>
   ) : null
 
+  // 后端启用账号体系时：先校验已有令牌（短暂空白避免闪登录页），未登录就只渲染登录页
+  if (authGate && authChecking) return <div className="app" />
+  if (authGate && loginNeeded) return <LoginView onSuccess={handleAuthSuccess} />
+
   return (
     <div className="app">
       <header className="app-header">
@@ -294,6 +342,14 @@ export default function App() {
           直播预告图生成器
         </div>
         <div className="app-meta">
+          {authGate && user && (
+            <span className="app-user">
+              {user}
+              <Button type="link" size="small" onClick={logout}>
+                退出
+              </Button>
+            </span>
+          )}
           {aiEnabled && health && (
             <span className="app-models">
               {health.textModel} · {health.imageModel}

@@ -73,6 +73,13 @@ export interface Health {
   imageModel: string
   /** 服务端的背景缓存位置：disk（内存 + 磁盘）或 memory（仅内存） */
   backgroundCache: string
+  /** 账号体系是否启用：false 时前端不展示登录页 */
+  authEnabled?: boolean
+}
+
+export interface AuthSession {
+  token: string
+  username: string
 }
 
 export interface BackgroundStyle {

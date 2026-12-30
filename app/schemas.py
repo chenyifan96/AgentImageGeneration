@@ -43,3 +43,17 @@ class BackgroundStyle(BaseModel):
 class BackgroundStyles(BaseModel):
     available: bool
     styles: list[BackgroundStyle]
+
+
+class Credentials(BaseModel):
+    """注册和登录共用的表单。"""
+
+    username: str = Field(min_length=1, max_length=20)
+    password: str = Field(min_length=1, max_length=72)
+
+
+class AuthSession(BaseModel):
+    """登录/注册成功后下发：签名令牌 + 用户名。"""
+
+    token: str
+    username: str

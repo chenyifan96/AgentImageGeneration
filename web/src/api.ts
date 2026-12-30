@@ -1,4 +1,5 @@
 import type {
+  AuthSession,
   BackgroundResult,
   BackgroundStyles,
   CourseInfo,
@@ -16,6 +17,29 @@ export class ApiError extends Error {
     this.code = code
     this.status = status
   }
+}
+
+// ---------- 登录令牌 ----------
+
+const TOKEN_KEY = 'poster.token'
+
+export function getToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY)
+}
+
+export function setToken(token: string): void {
+  localStorage.setItem(TOKEN_KEY, token)
+}
+
+export function clearToken(): void {
+  localStorage.removeItem(TOKEN_KEY)
+}
+
+/** 令牌失效（401）时的全局回调，由 App 注册：切回登录页 */
+let onUnauthorized: (() => void) | null = null
+
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  onUnauthorized = handler
 }
 
 /**
@@ -55,8 +79,18 @@ async function send(url: string, init: RequestInit): Promise<Response> {
 }
 
 async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
-  const res = await send(url, init)
-  if (!res.ok) throw await readError(res)
+  const token = getToken()
+  const headers = new Headers(init.headers)
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+  const res = await send(url, { ...init, headers })
+  if (!res.ok) {
+    // 登录态失效：清掉令牌并通知界面切回登录页（登录接口自身的 401 不带令牌，不触发）
+    if (res.status === 401 && token) {
+      clearToken()
+      onUnauthorized?.()
+    }
+    throw await readError(res)
+  }
   return (await res.json()) as T
 }
 
@@ -64,6 +98,22 @@ const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
 export const api = {
   health: () => request<Health>('/api/health'),
+
+  register: (username: string, password: string) =>
+    request<AuthSession>('/api/auth/register', {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ username, password }),
+    }),
+
+  login: (username: string, password: string) =>
+    request<AuthSession>('/api/auth/login', {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ username, password }),
+    }),
+
+  me: () => request<{ username: string }>('/api/auth/me'),
 
   generateCopy: (info: CourseInfo) =>
     request<PosterCopy>('/api/copy', {

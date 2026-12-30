@@ -161,6 +161,335 @@ button:focus-visible,
   background: var(--color-coral);
 }
 
+/* 头部当前用户：安静的小字 + 退出链接 */
+.app-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.app-user .ant-btn {
+  padding: 0 2px;
+}
+
+/* ---------- 登录页 ---------- */
+
+.login-page {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 80px;
+  padding: 24px;
+  background: var(--color-base);
+}
+
+/* 产品展示区：示例海报 + 功能说明，窄屏隐藏 */
+.login-showcase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+}
+
+/* 装裱垫板：和主界面看片槽里的垫板同一套语言 */
+.showcase-mount {
+  position: relative;
+  padding: 12px;
+  background: var(--surface-raised);
+  border-radius: 18px;
+  box-shadow: var(--raised);
+}
+
+.showcase-poster {
+  width: 260px;
+  aspect-ratio: 9 / 16;
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: linear-gradient(160deg, #f7f8fa 0%, #e2e7ee 100%);
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px rgba(184, 188, 194, 0.5);
+  font-size: 11px;
+  line-height: 1.4;
+  color: #14213d;
+}
+
+.sp-badge {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--color-blurple);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.sp-title {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.sp-sub {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(20, 33, 61, 0.68);
+}
+
+.sp-time {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 0 0 1px rgba(20, 33, 61, 0.08);
+}
+
+.sp-time .anticon {
+  color: var(--color-blurple);
+}
+
+.sp-time span {
+  display: grid;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sp-time small {
+  font-size: 10px;
+  font-weight: 400;
+  color: rgba(20, 33, 61, 0.5);
+}
+
+.sp-points {
+  display: grid;
+  gap: 8px;
+}
+
+.sp-point-title {
+  position: relative;
+  padding-left: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sp-point-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--color-blurple);
+}
+
+.sp-points p {
+  position: relative;
+  margin: 0;
+  padding-left: 22px;
+  font-size: 12px;
+  color: rgba(20, 33, 61, 0.8);
+}
+
+.sp-points p::before {
+  content: counter(sp-point, decimal-leading-zero);
+  counter-increment: sp-point;
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-blurple);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 14px;
+  text-align: center;
+}
+
+.sp-points {
+  counter-reset: sp-point;
+}
+
+.sp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(20, 33, 61, 0.08);
+}
+
+.sp-qr {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  border: 1px dashed rgba(20, 33, 61, 0.35);
+  border-radius: 7px;
+  font-size: 9px;
+  color: rgba(20, 33, 61, 0.5);
+}
+
+.sp-qr span {
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(20, 33, 61, 0.35);
+  border-radius: 4px;
+}
+
+.sp-lecturer {
+  display: grid;
+  justify-items: end;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.sp-lecturer small {
+  font-size: 10px;
+  font-weight: 400;
+  color: rgba(20, 33, 61, 0.5);
+}
+
+/* 规格铭牌 */
+.showcase-spec {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin: 0 0 14px;
+  padding: 4px 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+  background: var(--surface-raised);
+  border-radius: 999px;
+  box-shadow: var(--raised-sm);
+  transform: translateX(-50%);
+}
+
+/* 功能说明：凸起图标 + 两行文字 */
+.showcase-feats {
+  display: grid;
+  gap: 18px;
+}
+
+.feat {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.feat-icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--surface-raised);
+  box-shadow: var(--raised-sm);
+  color: var(--color-blurple);
+  font-size: 20px;
+}
+
+.feat-text {
+  display: grid;
+}
+
+.feat-text b {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.feat-text span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* 窄屏收起展示区，只留登录卡 */
+@media (max-width: 960px) {
+  .login-showcase {
+    display: none;
+  }
+}
+
+/* 登录卡：浮在桌面上的凸起软面板 */
+.login-card {
+  width: 360px;
+  max-width: 100%;
+  padding: 32px;
+  background: var(--surface-raised);
+  border-radius: 24px;
+  box-shadow: var(--raised-lg);
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.login-brand img {
+  width: 40px;
+  height: 40px;
+}
+
+.login-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.login-subtitle {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.login-error {
+  margin-bottom: 16px;
+}
+
+.login-form {
+  display: grid;
+  gap: 16px;
+}
+
+.login-field {
+  display: grid;
+  gap: 8px;
+}
+
+.login-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.login-switch {
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.login-switch .ant-btn {
+  padding: 0 4px;
+}
+
 .app-banner {
   flex: none;
   margin: 12px 16px 0;
