@@ -86,10 +86,11 @@ export const PRESETS: Theme[] = [
     cardBorder: 'rgba(20,33,61,0.08)',
     hint: 'rgba(20,33,61,0.32)',
     ghostStroke: 'rgba(20,33,61,0.35)',
-    accent: '#2563eb',
+    // 默认主题，跟随页面的新拟物风格：近白底、紫罗兰强调
+    accent: '#6d5dfc',
     onAccent: '#ffffff',
-    gradient: { from: '#f8fafc', to: '#dce8f5' },
-    glow: '#bfdbfe',
+    gradient: { from: '#f7f8fa', to: '#e2e7ee' },
+    glow: '#d8d3ff',
     decoration: 'rgba(20,33,61,0.08)',
   },
 ]

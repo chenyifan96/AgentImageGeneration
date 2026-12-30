@@ -1,4 +1,4 @@
-import { Alert, App as AntdApp, Tabs, Tag } from 'antd'
+import { Alert, App as AntdApp, Tabs } from 'antd'
 import dayjs from 'dayjs'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from './api'
@@ -279,11 +279,11 @@ export default function App() {
     : (PRESETS.find((item) => item.id === state.themeId) ?? PRESETS[0]!)
 
   const statusTag = backendError ? (
-    <Tag color="error">后端未连接</Tag>
+    <span className="status is-error">后端未连接</span>
   ) : aiEnabled ? (
-    <Tag color="success">AI 已就绪</Tag>
+    <span className="status is-ok">AI 已就绪</span>
   ) : health ? (
-    <Tag color="warning">未配置 API Key</Tag>
+    <span className="status is-warn">未配置 API Key</span>
   ) : null
 
   return (
@@ -295,9 +295,9 @@ export default function App() {
         </div>
         <div className="app-meta">
           {aiEnabled && health && (
-            <Tag variant="filled">
+            <span className="app-models">
               {health.textModel} · {health.imageModel}
-            </Tag>
+            </span>
           )}
           {statusTag}
         </div>
@@ -316,7 +316,6 @@ export default function App() {
       <main className="app-body">
         <aside className="app-side">
           <Tabs
-            centered
             defaultActiveKey="copy"
             items={[
               {

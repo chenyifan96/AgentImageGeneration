@@ -53,7 +53,7 @@ export function CopyPanel({
         </Button>
       </div>
 
-      <Section title="课程信息" hint="AI 生成文案的依据">
+      <Section title="课程信息" hint="AI 生成文案的依据" step="01">
         <Field label="课程标题">
           <Input
             value={info.courseTitle}
@@ -131,7 +131,7 @@ export function CopyPanel({
         </Tooltip>
       </Section>
 
-      <Section title="海报文案" hint="显示在海报上的内容">
+      <Section title="海报文案" hint="显示在海报上的内容" step="02">
         <Field label="主标题">
           <Input
             value={copy.headline}

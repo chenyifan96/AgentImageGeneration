@@ -1,17 +1,50 @@
-:root {
-  --page: #eef1f6;
-  --panel: #ffffff;
-  --border: #e5e7eb;
-  --text: #1f2937;
-  --muted: #6b7280;
-  --primary: #2563eb;
+/* ===================================================================
+   StyleKit 新拟物派（neumorphism）
+   规范：https://www.stylekit.top/api/design/neumorphism/design.md
+   一束固定光（左上白高光、右下灰暗影）塑造所有材质：
+   凸起 = 外阴影对，凹陷 = inset 阴影对，按下 = 凸起翻成凹陷。
+   元素与背景同色，无边框、无实色填充换深浅；紫色是唯一饱和色。
+   =================================================================== */
 
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', sans-serif;
+:root {
+  /* StyleKit 色板 */
+  --color-base: #e0e5ec;
+  --color-shadow-grey: #b8bcc2;
+  --color-highlight: #ffffff;
+  --color-blurple: #6d5dfc;
+  --color-coral: #ff6b6b;
+  --color-mint: #4ecdc4;
+  /* 规范文字色 #3d4451；界面层中灰 */
+  --text: #3d4451;
+  --muted: #566071;
+  --faint: #8a94a3;
+
+  /* 阴影对：大面板用加重的 lg 档，小控件按比例缩小；灰比规范色再深半档但不碰纯黑 */
+  --raised: 10px 10px 20px rgba(152, 158, 168, 0.8), -10px -10px 20px var(--color-highlight);
+  --raised-lg: 14px 14px 28px rgba(148, 154, 165, 0.85), -14px -14px 28px var(--color-highlight);
+  --raised-hover: 5px 5px 10px rgba(152, 158, 168, 0.7), -5px -5px 10px var(--color-highlight);
+  --recessed: inset 10px 10px 20px rgba(152, 158, 168, 0.8), inset -10px -10px 20px var(--color-highlight);
+  --recessed-lg: inset 14px 14px 28px rgba(148, 154, 165, 0.85), inset -14px -14px 28px var(--color-highlight);
+  --pressed: inset 5px 5px 10px rgba(152, 158, 168, 0.7), inset -5px -5px 10px var(--color-highlight);
+  --raised-sm: 5px 5px 10px rgba(152, 158, 168, 0.7), -5px -5px 10px var(--color-highlight);
+  --recessed-sm: inset 5px 5px 10px rgba(152, 158, 168, 0.7), inset -5px -5px 10px var(--color-highlight);
+  /* 凹陷聚焦：阴影色相转向紫罗兰 30%（规范规定） */
+  --recessed-focus: inset 8px 8px 16px rgba(109, 93, 252, 0.3), inset -8px -8px 16px var(--color-highlight);
+  /* 受光面 / 背光面：同色系明度渐变模拟光落在面上，凸凹一眼可分 */
+  --surface-raised: linear-gradient(145deg, #eaeef4 0%, #dbe0e8 100%);
+  --surface-recessed: linear-gradient(145deg, #d7dce4 0%, #e5eaf0 100%);
+
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  /* 裁切角标用阴影灰 */
+  --mark: #b8bcc2;
+
+  /* 规范字体：Inter 唯一（ substitutes Nunito / system-ui）；中文用思源黑体保证渲染 */
+  font-family: 'Noto Sans SC Variable', 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--text);
-  background: var(--page);
+  background: var(--color-base);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
 }
 
 * {
@@ -28,12 +61,28 @@ body,
 body {
   overflow: hidden;
   font-size: 14px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+}
+
+/* 键盘焦点：紫罗兰描边，3px 偏移（规范） */
+button:focus-visible,
+[role='button']:focus-visible {
+  outline: 2px solid var(--color-blurple);
+  outline-offset: 3px;
+}
+
+/* 动效克制：只有阴影在 200ms ease-out 里过渡；尊重系统减少动效设置 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
 }
 
 /* ---------- 整体布局 ---------- */
 
-/* antd 的 <App> 组件会在外面包一层 div.ant-app，需要它撑满才能让下面的百分比高度生效 */
 .ant-app {
   height: 100%;
 }
@@ -44,38 +93,72 @@ body {
   height: 100%;
 }
 
+/* 头部：悬浮的凸起软面板 */
 .app-header {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   height: 56px;
-  padding: 0 20px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--border);
+  margin: 16px 16px 0;
+  padding: 0 24px;
+  background: var(--surface-raised);
+  border-radius: 24px;
+  box-shadow: var(--raised-lg);
 }
 
 .app-title {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
 }
 
 .app-title img {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
 }
 
 .app-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 16px;
 }
 
-.app-meta .ant-tag {
-  margin: 0;
+.app-models {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-shadow-grey);
+}
+
+.status.is-ok::before {
+  background: var(--color-mint);
+}
+
+.status.is-warn::before {
+  background: transparent;
+  border: 2px solid var(--color-shadow-grey);
+}
+
+.status.is-error::before {
+  background: var(--color-coral);
 }
 
 .app-banner {
@@ -93,13 +176,16 @@ body {
   overflow: hidden;
 }
 
+/* 左面板：凹陷的表单槽 */
 .app-side {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  margin: 16px 0 16px 16px;
   overflow: hidden;
-  background: var(--panel);
-  border-right: 1px solid var(--border);
+  background: var(--surface-recessed);
+  border-radius: 24px;
+  box-shadow: var(--recessed-lg);
 }
 
 .app-side .ant-tabs {
@@ -109,9 +195,47 @@ body {
   min-height: 0;
 }
 
+/* Tabs：凹陷轨道里的凸起胶囊，选中态文字紫罗兰 */
 .app-side .ant-tabs-nav {
   flex: none;
   margin: 0;
+  padding: 16px 16px 8px;
+}
+
+.app-side .ant-tabs-nav::before {
+  display: none;
+}
+
+.app-side .ant-tabs-nav-list {
+  padding: 4px;
+  background: var(--surface-recessed);
+  border-radius: 999px;
+  box-shadow: var(--recessed-sm);
+}
+
+.app-side .ant-tabs-tab {
+  padding: 5px 16px !important;
+  margin: 0 !important;
+  border-radius: 999px;
+  background: transparent;
+  transition: box-shadow 0.2s ease-out;
+}
+
+.app-side .ant-tabs-tab + .ant-tabs-tab {
+  margin-left: 2px !important;
+}
+
+.app-side .ant-tabs-tab:hover {
+  background: transparent;
+}
+
+.app-side .ant-tabs-tab-active {
+  background: var(--surface-raised);
+  box-shadow: var(--raised-sm);
+}
+
+.app-side .ant-tabs-ink-bar {
+  display: none;
 }
 
 /* 面板内容在这里滚动。antd 6 叫 body-holder，5.x 叫 content-holder，两个都写上 */
@@ -119,7 +243,7 @@ body {
 .app-side .ant-tabs-content-holder {
   flex: 1;
   min-height: 0;
-  padding: 16px 20px 40px;
+  padding: 16px 24px 48px;
   overflow: auto;
 }
 
@@ -129,11 +253,11 @@ body {
   display: flex;
   justify-content: flex-end;
   gap: 4px;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
 }
 
 .section + .section {
-  margin-top: 28px;
+  margin-top: 32px;
 }
 
 .section-head {
@@ -141,22 +265,31 @@ body {
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .section-head h3 {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
+}
+
+/* 工单工序编号：等宽小字，界面层中灰 */
+.section-index {
+  margin-right: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--faint);
 }
 
 .section-hint {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--faint);
 }
 
 .field {
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .field-label {
@@ -164,15 +297,16 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
   font-size: 12px;
+  font-weight: 500;
   color: var(--muted);
 }
 
 .field-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 16px;
 }
 
 .field .ant-picker {
@@ -181,20 +315,23 @@ body {
 
 .highlight-list {
   display: grid;
-  gap: 8px;
+  gap: 12px;
 }
 
+/* 输入框里的序号：等宽小字 */
 .highlight-index {
   margin-right: 6px;
-  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--faint);
 }
 
 .switch-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 12px;
-  font-size: 13px;
+  margin-top: 16px;
+  font-size: 14px;
 }
 
 .muted {
@@ -203,7 +340,7 @@ body {
 }
 
 .inline-note {
-  margin-top: 12px;
+  margin-top: 16px;
   font-size: 12px;
   color: var(--muted);
 }
@@ -218,24 +355,204 @@ body {
 }
 
 .uploader-status {
-  margin-top: 12px;
+  margin-top: 16px;
 }
 
-/* 图片上传 */
+/* ---------- antd 组件的新拟物材质 ---------- */
+
+/* 输入框：凹陷；聚焦保持凹陷，阴影转向紫罗兰 */
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-input-textarea-affix-wrapper,
+.ant-picker {
+  background: var(--surface-recessed) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  box-shadow: var(--recessed) !important;
+  transition: box-shadow 0.2s ease-out;
+}
+
+.ant-input,
+.ant-picker .ant-picker-input > input {
+  color: var(--text);
+}
+
+.ant-input::placeholder,
+.ant-picker .ant-picker-input > input::placeholder {
+  color: var(--faint);
+}
+
+.ant-input-focused,
+.ant-input-affix-wrapper-focused,
+.ant-input-affix-wrapper:focus-within,
+.ant-input-textarea-affix-wrapper-focused,
+.ant-input-textarea-affix-wrapper:focus-within,
+.ant-picker-focused {
+  box-shadow: var(--recessed-focus) !important;
+}
+
+/* 组合框里的内层输入不要再叠一层凹陷 */
+.ant-input-affix-wrapper .ant-input,
+.ant-input-textarea-affix-wrapper .ant-input,
+.ant-picker .ant-input {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 4px 0;
+}
+
+.ant-input {
+  padding: 10px 16px;
+}
+
+.ant-picker {
+  padding: 0 16px;
+}
+
+.ant-picker .ant-picker-suffix {
+  color: var(--faint);
+}
+
+/* 输入框：文字计数 */
+.ant-input-textarea-show-count .ant-input-textarea-suffix {
+  background: transparent;
+}
+
+/* 按钮：受光面渐变 + 凸起，hover 阴影模糊减半，按下翻成凹陷 */
+.ant-btn.ant-btn-default {
+  background: var(--surface-raised);
+  border: 0;
+  color: var(--text);
+  box-shadow: var(--raised);
+  transition: box-shadow 0.2s ease-out;
+}
+
+.ant-btn.ant-btn-default:not(:disabled):hover {
+  background: var(--surface-raised);
+  border: 0;
+  box-shadow: var(--raised-hover);
+}
+
+.ant-btn.ant-btn-default:not(:disabled):active {
+  background: var(--surface-raised);
+  border: 0;
+  box-shadow: var(--pressed);
+}
+
+.ant-btn.ant-btn-primary {
+  background: linear-gradient(145deg, #7e6dff 0%, #5f4ef0 100%);
+  border: 0;
+  box-shadow: var(--raised);
+  transition: box-shadow 0.2s ease-out;
+}
+
+.ant-btn.ant-btn-primary:not(:disabled):hover {
+  background: linear-gradient(145deg, #7e6dff 0%, #5f4ef0 100%);
+  border: 0;
+  box-shadow: var(--raised-hover);
+}
+
+.ant-btn.ant-btn-primary:not(:disabled):active {
+  background: linear-gradient(145deg, #7e6dff 0%, #5f4ef0 100%);
+  border: 0;
+  box-shadow: var(--pressed);
+}
+
+.ant-btn.ant-btn-link {
+  box-shadow: none;
+}
+
+.ant-btn.ant-btn-link:not(:disabled):hover,
+.ant-btn.ant-btn-link:not(:disabled):active {
+  background: transparent;
+}
+
+/* 禁用态：材质还在，只是影子变淡 */
+.ant-btn.ant-btn-default:disabled,
+.ant-btn.ant-btn-primary:disabled {
+  background: var(--color-base);
+  border: 0;
+  color: var(--color-shadow-grey);
+  box-shadow: 4px 4px 8px rgba(184, 188, 194, 0.5), -4px -4px 8px rgba(255, 255, 255, 0.6);
+}
+
+/* 小号按钮的阴影按比例缩小 */
+.ant-btn-sm.ant-btn-default,
+.ant-btn-sm.ant-btn-primary {
+  box-shadow: var(--raised-sm);
+}
+
+.ant-btn-sm.ant-btn-default:not(:disabled):hover,
+.ant-btn-sm.ant-btn-primary:not(:disabled):hover {
+  box-shadow: 2px 2px 4px var(--color-shadow-grey), -2px -2px 4px var(--color-highlight);
+}
+
+/* 缩放组合（画布工具条）：一整块凸起，里面的分段按钮平铺 */
+.ant-space-compact {
+  border-radius: 16px;
+  box-shadow: var(--raised-sm);
+}
+
+.ant-space-compact .ant-btn {
+  background: var(--surface-raised);
+  border: 0;
+  box-shadow: none;
+}
+
+.ant-space-compact .ant-btn:not(:disabled):hover {
+  background: var(--color-base);
+  box-shadow: var(--recessed-sm);
+}
+
+.ant-space-compact .ant-btn:not(:disabled):active {
+  box-shadow: var(--pressed);
+}
+
+/* 开关：轨道凹陷，旋钮凸起，开启时旋钮填紫罗兰 */
+.ant-switch {
+  background: var(--color-base) !important;
+  border: 0 !important;
+  box-shadow: var(--recessed-sm) !important;
+  transition: box-shadow 0.2s ease-out;
+}
+
+.ant-switch .ant-switch-handle {
+  background: var(--color-base);
+  box-shadow: 2px 2px 4px var(--color-shadow-grey), -2px -2px 4px var(--color-highlight);
+}
+
+.ant-switch-checked .ant-switch-handle {
+  background: var(--color-blurple);
+}
+
+.ant-switch-checked {
+  background: var(--color-base) !important;
+}
+
+/* 提示条：凹陷面板，不带彩色底 */
+.ant-alert {
+  background: var(--surface-recessed) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  box-shadow: var(--recessed-sm);
+}
+
+/* ---------- 图片上传 ---------- */
 
 .uploader {
-  margin-bottom: 8px;
+  margin-bottom: 16px;
 }
 
 .uploader-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .uploader-label {
   font-size: 12px;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -244,10 +561,13 @@ body {
   width: 100%;
 }
 
+/* 上传框：凹陷的“料槽”，图片放进去 */
 .uploader-zone .ant-upload-drag {
   position: relative;
-  border-radius: 10px;
-  background: #fafbfc;
+  background: var(--surface-recessed) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  box-shadow: var(--recessed);
 }
 
 .uploader-zone .ant-upload-btn {
@@ -272,7 +592,7 @@ body {
 .uploader-empty .anticon {
   margin-bottom: 6px;
   font-size: 26px;
-  color: #9ca3af;
+  color: var(--faint);
 }
 
 .uploader-hint {
@@ -289,7 +609,7 @@ body {
 
 /* 透明图片（去背景后的照片）用棋盘格衬底 */
 .uploader-zone.is-checker .ant-upload-drag-container {
-  background: repeating-conic-gradient(#e5e7eb 0 25%, #ffffff 0 50%) 0 0 / 20px 20px;
+  background: repeating-conic-gradient(#d3d8e0 0 25%, #eef1f5 0 50%) 0 0 / 20px 20px;
 }
 
 .uploader-zone.is-dark-checker .ant-upload-drag-container {
@@ -304,8 +624,8 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  color: #ffffff;
-  background: rgba(17, 24, 39, 0.55);
+  color: var(--text);
+  background: rgba(224, 229, 236, 0.72);
   opacity: 0;
   transition: opacity 0.15s;
 }
@@ -315,7 +635,34 @@ body {
 }
 
 .uploader-error {
-  margin-top: 10px;
+  margin-top: 12px;
+}
+
+/* 空上传框四角画“待贴图”角标，悬停时转紫罗兰 */
+.uploader-zone .ant-upload-drag:has(.uploader-empty) {
+  --corner: var(--color-shadow-grey);
+}
+
+.uploader-zone .ant-upload-drag:has(.uploader-empty):hover,
+.uploader-zone .ant-upload-drag:has(.uploader-empty):focus-within {
+  --corner: var(--color-blurple);
+}
+
+.uploader-zone .ant-upload-drag:has(.uploader-empty)::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--corner), var(--corner)) left top / 10px 1px,
+    linear-gradient(var(--corner), var(--corner)) left top / 1px 10px,
+    linear-gradient(var(--corner), var(--corner)) right top / 10px 1px,
+    linear-gradient(var(--corner), var(--corner)) right top / 1px 10px,
+    linear-gradient(var(--corner), var(--corner)) left bottom / 10px 1px,
+    linear-gradient(var(--corner), var(--corner)) left bottom / 1px 10px,
+    linear-gradient(var(--corner), var(--corner)) right bottom / 10px 1px,
+    linear-gradient(var(--corner), var(--corner)) right bottom / 1px 10px;
+  background-repeat: no-repeat;
 }
 
 /* 最近用过的照片 */
@@ -323,7 +670,7 @@ body {
 .recent-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 12px;
 }
 
 .recent-item {
@@ -331,14 +678,16 @@ body {
   height: 56px;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #ffffff;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface-raised);
+  box-shadow: var(--raised-sm);
   cursor: pointer;
+  transition: box-shadow 0.2s ease-out;
 }
 
 .recent-item:hover {
-  border-color: var(--primary);
+  box-shadow: 2px 2px 4px var(--color-shadow-grey), -2px -2px 4px var(--color-highlight);
 }
 
 .recent-item img {
@@ -353,7 +702,7 @@ body {
 .swatches {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  gap: 16px;
 }
 
 .swatch {
@@ -382,25 +731,33 @@ body {
   opacity: 0.6;
 }
 
+/* 背景缩略图：凸起小块，内容是海报主题的实际颜色 */
 .swatch-color {
   position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 9 / 14;
-  border: 2px solid transparent;
-  border-radius: 10px;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: var(--raised);
   object-fit: cover;
+  transition: box-shadow 0.2s ease-out;
 }
 
+.swatch-button:not(:disabled):hover .swatch-color {
+  box-shadow: 2px 2px 4px var(--color-shadow-grey), -2px -2px 4px var(--color-highlight);
+}
+
+/* 选中态：按下去，加紫罗兰描边 */
 .swatch.is-active .swatch-color {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+  box-shadow: var(--pressed);
+  outline: 2px solid var(--color-blurple);
+  outline-offset: 2px;
 }
 
 .swatch-name {
   display: block;
-  margin-top: 6px;
+  margin-top: 8px;
   font-size: 12px;
 }
 
@@ -416,17 +773,28 @@ body {
   justify-content: center;
   gap: 8px;
   font-size: 12px;
-  color: #ffffff;
-  background: rgba(17, 24, 39, 0.6);
-  border-radius: 8px;
+  color: var(--text);
+  background: rgba(224, 229, 236, 0.78);
+  border-radius: 16px;
 }
 
 .swatch-action {
   width: 100%;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 /* AI 文案弹窗 */
+
+.ant-modal-mask {
+  background: rgba(184, 188, 194, 0.5) !important;
+}
+
+.ant-modal-content {
+  background: var(--color-base) !important;
+  border: 0 !important;
+  border-radius: 24px !important;
+  box-shadow: 16px 16px 32px var(--color-shadow-grey), -16px -16px 32px var(--color-highlight) !important;
+}
 
 .modal-footer {
   display: flex;
@@ -440,6 +808,7 @@ body {
 
 /* ---------- 右侧画布 ---------- */
 
+/* 画布区：凹陷的看片槽，装裱好的样张浮在槽里 */
 .stage {
   position: relative;
   display: flex;
@@ -447,36 +816,87 @@ body {
   justify-content: center;
   min-width: 0;
   min-height: 0;
+  margin: 16px;
+  /* 顶部留白保证规格铭牌和装裱垫板不会碰到顶部的操作提示 */
+  padding-top: 92px;
   padding-bottom: 48px;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.07), transparent 55%),
-    var(--page);
+  background: var(--surface-recessed);
+  border-radius: 24px;
+  box-shadow: var(--recessed-lg);
 }
 
+/* 样张的装裱垫板：厚卡纸凸起浮在凹槽里，样张铺在垫板上 */
 .stage-poster {
   position: relative;
   flex: none;
   line-height: 0;
-  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+  background: linear-gradient(145deg, #edf1f6 0%, #d3d9e2 100%);
+  border-radius: 20px;
+  box-shadow:
+    16px 16px 36px rgba(140, 146, 158, 0.9),
+    -16px -16px 36px var(--color-highlight);
 }
 
-.stage-poster canvas {
+.stage-artwork {
+  position: relative;
+  line-height: 0;
+}
+
+/* 样张的裁纸边：1px 阴影灰细边，区分作品和垫板 */
+.stage-artwork canvas {
   display: block;
+  box-shadow: 0 0 0 1px rgba(184, 188, 194, 0.5);
 }
 
+/* 印前裁切角标：四角外留空再画短线，长度跟随缩放 */
+.stage-artwork::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--mark-gap, 12px) * -1);
+  pointer-events: none;
+  background:
+    linear-gradient(var(--mark), var(--mark)) left top / var(--mark-len, 8px) 1px,
+    linear-gradient(var(--mark), var(--mark)) left top / 1px var(--mark-len, 8px),
+    linear-gradient(var(--mark), var(--mark)) right top / var(--mark-len, 8px) 1px,
+    linear-gradient(var(--mark), var(--mark)) right top / 1px var(--mark-len, 8px),
+    linear-gradient(var(--mark), var(--mark)) left bottom / var(--mark-len, 8px) 1px,
+    linear-gradient(var(--mark), var(--mark)) left bottom / 1px var(--mark-len, 8px),
+    linear-gradient(var(--mark), var(--mark)) right bottom / var(--mark-len, 8px) 1px,
+    linear-gradient(var(--mark), var(--mark)) right bottom / 1px var(--mark-len, 8px);
+  background-repeat: no-repeat;
+}
+
+/* 样张上方的规格铭牌：凸起小胶囊 */
+.stage-spec {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin: 0 0 14px;
+  padding: 4px 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+  background: var(--surface-raised);
+  border-radius: 999px;
+  box-shadow: var(--raised-sm);
+  transform: translateX(-50%);
+}
+
+/* 工具条：凸起软面板 */
 .stage-toolbar {
   position: absolute;
-  bottom: 14px;
+  bottom: 16px;
   left: 50%;
   display: flex;
   gap: 8px;
   padding: 8px;
   white-space: nowrap;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  background: var(--surface-raised);
+  border-radius: 24px;
+  box-shadow: var(--raised-lg);
   transform: translateX(-50%);
 }
 
@@ -486,12 +906,12 @@ body {
 
 .stage-tip {
   position: absolute;
-  top: 14px;
+  top: 16px;
   left: 0;
   right: 0;
   margin: 0;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--faint);
   text-align: center;
   pointer-events: none;
 }

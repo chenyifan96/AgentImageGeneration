@@ -116,7 +116,7 @@ export function MaterialsPanel({
 
   return (
     <div className="panel">
-      <Section title="Logo">
+      <Section title="Logo" step="01">
         <ImageUploader
           label="品牌 Logo"
           hint="建议用透明底的 PNG"
@@ -138,7 +138,7 @@ export function MaterialsPanel({
         </ImageUploader>
       </Section>
 
-      <Section title="讲师照片">
+      <Section title="讲师照片" step="02">
         <ImageUploader
           label="照片"
           hint="JPG 或 PNG，人物尽量完整"
@@ -173,7 +173,7 @@ export function MaterialsPanel({
         )}
       </Section>
 
-      <Section title="二维码">
+      <Section title="二维码" step="03">
         <ImageUploader
           label="预约二维码"
           hint="正方形、清晰可扫的图片"

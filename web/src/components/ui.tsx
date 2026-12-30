@@ -1,19 +1,24 @@
 import type { ReactNode } from 'react'
 
-/** 左侧面板里的一组表单项 */
+/** 左侧面板里的一组表单项；step 是工单工序编号，如 "01" */
 export function Section({
   title,
   hint,
+  step,
   children,
 }: {
   title: string
   hint?: string
+  step?: string
   children: ReactNode
 }) {
   return (
     <section className="section">
       <div className="section-head">
-        <h3>{title}</h3>
+        <h3>
+          {step && <span className="section-index">{step}</span>}
+          {title}
+        </h3>
         {hint && <span className="section-hint">{hint}</span>}
       </div>
       {children}

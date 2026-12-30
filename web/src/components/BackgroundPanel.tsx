@@ -30,7 +30,7 @@ export function BackgroundPanel({
 
   return (
     <div className="panel">
-      <Section title="纯色与渐变" hint="立即可用，不依赖网络">
+      <Section title="纯色与渐变" hint="立即可用，不依赖网络" step="01">
         <div className="swatches">
           {PRESETS.map((theme) => {
             const active = !usingAi && state.themeId === theme.id
@@ -49,7 +49,7 @@ export function BackgroundPanel({
         </div>
       </Section>
 
-      <Section title="AI 背景" hint="每种风格生成一次，约 10 秒">
+      <Section title="AI 背景" hint="每种风格生成一次，约 10 秒" step="02">
         {!aiEnabled && (
           <Alert
             className="uploader-status"

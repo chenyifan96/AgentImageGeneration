@@ -11,7 +11,7 @@ export const emptyState: PosterState = {
   },
   copy: { headline: '', subtitle: '', highlights: [] },
   startTime: null,
-  themeId: 'biz-blue',
+  themeId: 'light',
   aiBackground: null,
   logo: null,
   logoChip: false,

@@ -66,13 +66,15 @@ export function PosterCanvas({ state, theme, onTransformChange }: Props) {
     const host = hostRef.current
     if (!host) return
     const measure = () => {
-      const padding = 48
-      const toolbar = 72
+      // 纵向要留出舞台的 padding-top 92 + padding-bottom 48，再给悬浮工具条和规格铭牌让位
+      const horizontal = 32
+      const vertical = 140
+      const toolbar = 48
       setFitZoom(
         clamp(
           Math.min(
-            (host.clientWidth - padding) / POSTER_WIDTH,
-            (host.clientHeight - padding - toolbar) / POSTER_HEIGHT,
+            (host.clientWidth - horizontal) / POSTER_WIDTH,
+            (host.clientHeight - vertical - toolbar) / POSTER_HEIGHT,
           ),
           MIN_ZOOM,
           MAX_ZOOM,
@@ -120,13 +122,30 @@ export function PosterCanvas({ state, theme, onTransformChange }: Props) {
     setManualZoom(clamp(next, MIN_ZOOM, MAX_ZOOM))
   }
 
+  // 装裱垫板要足够厚才能读出“凸起的板”；角标跟随缩放保持比例
+  const mountPad = Math.round(18 + 18 * zoom)
+  const markLen = Math.max(8, Math.round(14 * zoom))
+  const markGap = markLen + Math.max(4, Math.round(4 * zoom))
+
   return (
     <div className="stage" ref={hostRef}>
       <div
         className="stage-poster"
-        style={{ width: POSTER_WIDTH * zoom, height: POSTER_HEIGHT * zoom }}
+        style={{
+          width: POSTER_WIDTH * zoom + mountPad * 2,
+          height: POSTER_HEIGHT * zoom + mountPad * 2,
+          padding: mountPad,
+        }}
       >
-        <canvas ref={canvasRef} />
+        <div
+          className="stage-artwork"
+          style={{ '--mark-len': `${markLen}px`, '--mark-gap': `${markGap}px` } as React.CSSProperties}
+        >
+          <canvas ref={canvasRef} />
+        </div>
+        <p className="stage-spec">
+          {POSTER_WIDTH} × {POSTER_HEIGHT} · PNG
+        </p>
       </div>
 
       <div className="stage-toolbar">

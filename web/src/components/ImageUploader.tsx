@@ -43,7 +43,7 @@ export function ImageUploader({ label, hint, image, checker, darkChecker, onFile
         )}
       </div>
       <Upload.Dragger
-        className={`uploader-zone${checker ? ' is-checker' : ''}${darkChecker ? ' is-dark-checker' : ''}`}
+        className={`uploader-zone${checker ? ' is-checker' : ''}${darkChecker && image ? ' is-dark-checker' : ''}`}
         accept={ACCEPT}
         maxCount={1}
         showUploadList={false}
